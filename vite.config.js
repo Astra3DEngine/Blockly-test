@@ -5,8 +5,7 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   // GitHub Pages 部署配置
-  // 如果部署到 GitHub Pages，需要设置 base URL
-  // 例如：如果项目名称是 'a3de-blockly-test'，则 base 应该是 '/a3de-blockly-test/'
-  // 如果部署到自定义域名，则 base 应该是 '/'
-  base: process.env.GITHUB_PAGES ? '/a3de-blockly-test/' : '/',
+  // 如果使用自定义域名，base 应该是 '/'
+  // 如果不使用自定义域名，base 应该是 '/仓库名/'
+  base: '/',
 })
