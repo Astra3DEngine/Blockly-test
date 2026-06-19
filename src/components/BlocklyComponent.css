@@ -1,0 +1,189 @@
+/* Blockly 编辑器样式 - VSCode 风格 */
+
+.blockly-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Blockly 工作区样式 */
+.blockly-wrapper .blocklyMainBackground {
+  stroke: #e5e5e5 !important;
+  stroke-width: 1px !important;
+  fill: #ffffff !important;
+}
+
+.blockly-wrapper .blocklySvg {
+  background: #ffffff !important;
+}
+
+/* 工具箱样式 */
+.blockly-wrapper .blocklyToolboxDiv {
+  background: #f3f3f3 !important;
+  border-right: 1px solid #e5e5e5 !important;
+}
+
+.blockly-wrapper .blocklyFlyoutBackground {
+  fill: #f3f3f3 !important;
+  stroke: #e5e5e5 !important;
+  stroke-width: 1px !important;
+}
+
+/* 工具箱分类样式 - extForge 风格 */
+.blockly-wrapper .blocklyToolboxCategory {
+  width: 128px;
+  position: relative;
+  padding: 0;
+}
+
+.blockly-wrapper .blocklyTreeRow {
+  padding: 0 !important;
+  margin: 0 !important;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  position: relative !important; /* 确保 rowDiv 有 position: relative，颜色气泡才能正确定位 */
+}
+
+.blockly-wrapper .blocklyTreeRow:hover {
+  background: transparent !important;
+}
+
+.blockly-wrapper .blocklyTreeSelected .blocklyTreeRow {
+  background-color: initial !important;
+}
+
+/* 隐藏 TreeIcon - extForge 风格 */
+
+.blockly-wrapper .blocklyTreeIcon {
+  display: none !important;
+}
+
+.blockly-wrapper .blocklyTreeIconOpen {
+  display: none !important;
+}
+
+.blockly-wrapper .blocklyTreeIconClosed {
+  display: none !important;
+}
+
+.blockly-wrapper .blocklyToolboxCategoryIcon {
+  display: none !important;
+}
+
+/* 工具箱分类标签样式 - extForge 风格 */
+.blockly-wrapper .blocklyTreeLabel {
+  font-family: 'Segoe UI', system-ui, sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 14px !important;
+  margin-left: 16px !important;
+  transition: 0.3s cubic-bezier(0, 0, 0.3, 1) !important;
+  z-index: 2;
+  color: #333 !important;
+}
+
+.blockly-wrapper .blocklyTreeSelected .blocklyTreeLabel {
+  margin-left: 4px !important;
+  font-weight: 700 !important;
+  color: #333 !important;
+}
+
+/* 颜色气泡样式 - extForge 风格 */
+.blockly-wrapper .categoryBubble {
+  position: absolute;
+  top: 6px;
+  left: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  box-sizing: border-box;
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  transition: 0.3s cubic-bezier(0, 0, 0.3, 1);
+  z-index: 1;
+}
+
+.blockly-wrapper .blocklyTreeSelected .categoryBubble {
+  top: 0;
+  left: 0;
+  width: 128px;
+  height: 24px;
+  border-radius: 0;
+  border-color: rgba(0, 0, 0, 0.25);
+  border-left: none;
+}
+
+/* 积木块样式 */
+.blockly-wrapper .blocklyText {
+  font-family: 'Segoe UI', system-ui, sans-serif !important;
+  font-size: 12px !important;
+}
+
+/* 工具箱按钮样式 - VSCode 风格（透明背景、小圆角） */
+.blockly-wrapper .blocklyFlyoutButtonBackground {
+  fill: transparent !important;
+  stroke: #e5e5e5 !important;
+  stroke-width: 1px !important;
+}
+
+.blockly-wrapper .blocklyFlyoutButton:hover .blocklyFlyoutButtonBackground {
+  fill: rgba(0, 0, 0, 0.04) !important;
+  stroke: #c1c1c1 !important;
+}
+
+.blockly-wrapper .blocklyFlyoutButton:active .blocklyFlyoutButtonBackground {
+  fill: rgba(0, 0, 0, 0.08) !important;
+}
+
+.blockly-wrapper .blocklyFlyoutButton .blocklyText {
+  fill: #333 !important;
+  font-family: 'Segoe UI', system-ui, sans-serif !important;
+  font-size: 12px !important;
+}
+
+/* 滚动条样式 */
+.blockly-wrapper .blocklyScrollbarBackground {
+  fill: transparent !important;
+  stroke: none !important;
+}
+
+.blockly-wrapper .blocklyScrollbarHandle {
+  fill: #c1c1c1 !important;
+  stroke: none !important;
+  rx: 0 !important;
+  ry: 0 !important;
+}
+
+.blockly-wrapper .blocklyScrollbarHandle:hover {
+  fill: #7d7d7d !important;
+}
+
+/* 缩放控件样式 */
+.blockly-wrapper .blocklyZoom {
+  background: #f3f3f3 !important;
+  border: 1px solid #e5e5e5 !important;
+  padding: 2px !important;
+}
+
+.blockly-wrapper .blocklyZoomImage {
+  fill: #333 !important;
+}
+
+.blockly-wrapper .blocklyZoomImage:hover {
+  fill: #333 !important;
+}
+
+/* 垃圾桶样式 */
+.blockly-wrapper .blocklyTrash {
+  background: #f3f3f3 !important;
+  border: 1px solid #e5e5e5 !important;
+  padding: 4px !important;
+}
+
+.blockly-wrapper .blocklyTrashImage {
+  fill: #333 !important;
+}
+
+.blockly-wrapper .blocklyTrash:hover .blocklyTrashImage {
+  fill: #333 !important;
+}

@@ -1,4 +1,4 @@
-/* 全局样式重置 */
+/* 全局样式重置 - VSCode 风格 */
 * {
   margin: 0;
   padding: 0;
@@ -16,7 +16,7 @@ html, body, #root {
   flex-direction: column;
   width: 100%;
   height: 100vh;
-  background: #f5f5f5;
+  background: #f3f3f3;
 }
 
 .main-content {
@@ -31,7 +31,7 @@ html, body, #root {
   min-width: 400px;
   background: #fff;
   overflow: hidden;
-  border-right: 1px solid #e0e0e0;
+  border-right: 1px solid #e5e5e5;
 }
 
 .code-section {
@@ -58,7 +58,7 @@ html, body, #root {
     min-width: 100%;
     min-height: 60vh;
     border-right: none;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid #e5e5e5;
   }
 
   .code-section {
@@ -68,17 +68,21 @@ html, body, #root {
   }
 }
 
-/* Blockly 样式覆盖 */
+/* Blockly 样式覆盖 - VSCode 风格 */
 .blockly-section .blocklyToolboxDiv {
-  background: #fafafa !important;
+  background: #f3f3f3 !important;
+  border-right: 1px solid #e5e5e5 !important;
 }
 
 .blockly-section .blocklyFlyoutBackground {
-  fill: #fafafa !important;
+  fill: #f3f3f3 !important;
+  stroke: #e5e5e5 !important;
+  stroke-width: 1px !important;
 }
 
 .blockly-section .blocklyMainBackground {
-  stroke: #e0e0e0 !important;
+  stroke: #e5e5e5 !important;
+  stroke-width: 1px !important;
   fill: #fff !important;
 }
 
@@ -90,14 +94,23 @@ html, body, #root {
 .blockly-section .blocklyTreeLabel {
   color: #333 !important;
   font-family: 'Segoe UI', system-ui, sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
 }
 
 .blockly-section .blocklyTreeSelected .blocklyTreeLabel {
-  color: #1976d2 !important;
+  color: #333 !important;
   font-weight: 600 !important;
 }
 
 /* 积木块样式 */
 .blockly-section .blocklyText {
   font-family: 'Segoe UI', system-ui, sans-serif !important;
+  font-size: 12px !important;
+}
+
+/* 隐藏TreeIcon */
+
+.blocklyTreeIcon {
+  display: none !important;
 }

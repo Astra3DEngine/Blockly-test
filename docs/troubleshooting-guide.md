@@ -566,6 +566,257 @@ code = javascriptGenerator.finish(code);
 
 ---
 
+## 11. 工具箱按钮样式问题
+
+### 难题描述
+
+工具箱按钮（Flyout Button）的样式不符合 extForge 风格，需要修改按钮的圆角、背景、边距等样式。
+
+### 原因分析
+
+- Blockly 的 FlyoutButton 默认样式是圆角矩形，有较大的边距
+- CSS 样式修改不够深入，无法控制按钮的创建过程
+- 需要通过 patch 修改 FlyoutButton 的原型方法来深入修改样式
+
+### 解决方案
+
+使用 patch 修改 FlyoutButton 的原型方法，控制按钮的圆角半径、边距等参数。
+
+### 实施步骤
+
+1. 创建 flyoutButton.js 文件：
+```javascript
+import * as Blockly from 'blockly/core';
+
+export default function patchFlyoutButton(Blockly) {
+  // 修改按钮的圆角半径
+  Blockly.FlyoutButton.BORDER_RADIUS = 4;  // 小圆角（4px）
+
+  // 修改按钮的边距
+  Blockly.FlyoutButton.TEXT_MARGIN_X = 8;  // 水平边距（默认是 10）
+  Blockly.FlyoutButton.TEXT_MARGIN_Y = 4;  // 垂直边距（默认是 10）
+
+  // 保存原始的 createDom 方法
+  const originalCreateDom = Blockly.FlyoutButton.prototype.createDom;
+
+  // 重写 createDom 方法
+  Blockly.FlyoutButton.prototype.createDom = function() {
+    // 调用原始方法
+    originalCreateDom.call(this);
+
+    // 修改按钮的圆角半径
+    if (this.svgGroup_) {
+      const background = this.svgGroup_.querySelector('.blocklyFlyoutButtonBackground');
+      if (background) {
+        background.setAttribute('rx', '4');  // 设置圆角半径为 4px
+        background.setAttribute('ry', '4');
+      }
+    }
+
+    return this.svgGroup_;
+  };
+}
+```
+
+2. 在 blocklyInit.js 中应用 patch：
+```javascript
+import patchFlyoutButton from './patches/flyoutButton';
+patchFlyoutButton(Blockly);
+```
+
+3. 在 CSS 中设置按钮的背景和边框样式：
+```css
+.blockly-wrapper .blocklyFlyoutButtonBackground {
+  fill: transparent !important;
+  stroke: #e5e5e5 !important;
+  stroke-width: 1px !important;
+}
+
+.blockly-wrapper .blocklyFlyoutButton:hover .blocklyFlyoutButtonBackground {
+  fill: rgba(0, 0, 0, 0.04) !important;
+  stroke: #c1c1c1 !important;
+}
+```
+
+### 验证结果
+
+- 工具箱按钮有 4px 的圆角
+- 按钮背景是透明的
+- 按钮边距更紧凑
+- 符合 extForge 风格
+
+---
+
+## 12. 工具箱分类样式问题
+
+### 难题描述
+
+工具箱分类（Toolbox Category）的样式不符合 extForge 风格，需要添加颜色气泡、移除 ICON 元素、修改选中效果等样式。
+
+### 原因分析
+
+- Blockly 的 ToolboxCategory 默认样式没有颜色气泡
+- CSS 样式修改不够深入，无法控制分类的创建过程
+- ICON 元素（TreeIcon）无法通过 CSS 完全隐藏
+- 需要通过 patch 修改 ToolboxCategory 的原型方法来深入修改样式
+
+### 解决方案
+
+使用 patch 修改 ToolboxCategory 的原型方法，添加颜色气泡、移除 ICON 元素、修改选中效果。
+
+### 实施步骤
+
+1. 创建 toolboxCategory.js 文件：
+```javascript
+import * as Blockly from 'blockly/core';
+
+export default function patchToolboxCategory(Blockly) {
+  const OriginalToolboxCategory = Blockly.ToolboxCategory;
+
+  class CustomToolboxCategory extends OriginalToolboxCategory {
+    createDom() {
+      super.createDom();
+
+      // 创建颜色气泡元素
+      this.createCategoryBubble();
+
+      // 移除 ICON 元素
+      this.removeIcon();
+
+      return this.rowDiv_;
+    }
+
+    createCategoryBubble() {
+      const bubbleDiv = document.createElement('div');
+      bubbleDiv.className = 'categoryBubble';
+
+      if (this.colour_) {
+        bubbleDiv.style.backgroundColor = this.colour_;
+      }
+
+      this.rowDiv_.appendChild(bubbleDiv);
+      this.bubbleDiv_ = bubbleDiv;
+    }
+
+    removeIcon() {
+      const iconElements = [
+        '.blocklyToolboxCategoryIcon',
+        '.blocklyTreeIcon',
+        '.blocklyTreeIconOpen',
+        '.blocklyTreeIconClosed',
+      ];
+
+      iconElements.forEach(selector => {
+        const element = this.rowDiv_.querySelector(selector);
+        if (element) {
+          element.remove();
+        }
+      });
+    }
+
+    setSelected(isSelected) {
+      super.setSelected(isSelected);
+
+      if (this.bubbleDiv_) {
+        if (isSelected) {
+          // 选中状态：颜色气泡变成背景条
+          this.bubbleDiv_.style.top = '0';
+          this.bubbleDiv_.style.left = '0';
+          this.bubbleDiv_.style.width = '128px';
+          this.bubbleDiv_.style.height = '24px';
+          this.bubbleDiv_.style.borderRadius = '0';
+        } else {
+          // 正常状态：颜色气泡恢复为小气泡
+          this.bubbleDiv_.style.top = '6px';
+          this.bubbleDiv_.style.left = '4px';
+          this.bubbleDiv_.style.width = '12px';
+          this.bubbleDiv_.style.height = '12px';
+          this.bubbleDiv_.style.borderRadius = '4px';
+        }
+      }
+    }
+  }
+
+  Blockly.registry.register(
+    Blockly.registry.Type.TOOLBOX_ITEM,
+    Blockly.ToolboxCategory.registrationName,
+    CustomToolboxCategory,
+    true
+  );
+}
+```
+
+2. 在 blocklyInit.js 中应用 patch：
+```javascript
+import patchToolboxCategory from './patches/toolboxCategory';
+patchToolboxCategory(Blockly);
+```
+
+3. 在 CSS 中设置分类的样式：
+```css
+.blockly-wrapper .blocklyToolboxCategory {
+  width: 128px;
+  position: relative;
+  padding: 0;
+}
+
+.blockly-wrapper .blocklyTreeRow {
+  padding: 0 !important;
+  margin: 0 !important;
+  height: 24px;
+  display: flex;
+  align-items: center;
+}
+
+.blockly-wrapper .blocklyTreeLabel {
+  font-family: 'Segoe UI', system-ui, sans-serif !important;
+  font-weight: 500 !important;
+  font-size: 14px !important;
+  margin-left: 16px !important;
+  transition: 0.3s cubic-bezier(0, 0, 0.3, 1) !important;
+  z-index: 2;
+  color: #333 !important;
+}
+
+.blockly-wrapper .blocklyTreeSelected .blocklyTreeLabel {
+  margin-left: 4px !important;
+  font-weight: 700 !important;
+}
+
+.blockly-wrapper .categoryBubble {
+  position: absolute;
+  top: 6px;
+  left: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  box-sizing: border-box;
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  transition: 0.3s cubic-bezier(0, 0, 0.3, 1);
+  z-index: 1;
+}
+
+.blockly-wrapper .blocklyTreeSelected .categoryBubble {
+  top: 0;
+  left: 0;
+  width: 128px;
+  height: 24px;
+  border-radius: 0;
+  border-color: rgba(0, 0, 0, 0.25);
+  border-left: none;
+}
+```
+
+### 验证结果
+
+- 工具箱分类有颜色气泡
+- ICON 元素完全移除
+- 选中时颜色气泡变成背景条
+- 标签向左移动，字体变粗
+- 符合 extForge 风格
+
+---
+
 ## 总结
 
 在开发 Blockly Demo 的过程中，遇到了多个难题，主要集中在以下几个方面：
@@ -576,5 +827,6 @@ code = javascriptGenerator.finish(code);
 4. **代码生成**：理解 Blockly 的代码生成机制，正确处理 definitions_ 对象
 5. **渲染器配置**：理解渲染器的工作原理，正确配置 ADD_START_HATS
 6. **语法高亮**：使用特殊标记包裹注释，避免后续替换影响
+7. **样式修改**：通过 patch 修改原型方法，深入控制样式和元素创建
 
 这些难题的解决过程加深了对 Blockly 的理解，为后续开发提供了宝贵的经验。

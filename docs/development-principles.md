@@ -246,6 +246,151 @@ Blockly.VerticalFlyout.prototype.reflowInternal_ = function() {
 - 必须在 Blockly inject 之前应用 patch
 - 使用固定的缩放比例避免 getFlyoutScale 方法的问题
 
+## 工具箱按钮样式修改原理
+
+### 1. FlyoutButton 概述
+
+FlyoutButton 是工具箱中的按钮元素，用于创建变量、函数等。FlyoutButton 的样式包括圆角半径、边距、背景等。
+
+### 2. FlyoutButton 样式参数
+
+FlyoutButton 有以下样式参数：
+- **BORDER_RADIUS**：按钮的圆角半径（默认是 8）
+- **TEXT_MARGIN_X**：按钮的水平边距（默认是 10）
+- **TEXT_MARGIN_Y**：按钮的垂直边距（默认是 10）
+
+### 3. FlyoutButton 样式修改
+
+通过修改 FlyoutButton 的原型方法，可以深入控制按钮的样式。
+
+```javascript
+// 修改按钮的圆角半径
+Blockly.FlyoutButton.BORDER_RADIUS = 4;
+
+// 修改按钮的边距
+Blockly.FlyoutButton.TEXT_MARGIN_X = 8;
+Blockly.FlyoutButton.TEXT_MARGIN_Y = 4;
+
+// 重写 createDom 方法
+Blockly.FlyoutButton.prototype.createDom = function() {
+  // 调用原始方法
+  originalCreateDom.call(this);
+
+  // 修改按钮的圆角半径
+  if (this.svgGroup_) {
+    const background = this.svgGroup_.querySelector('.blocklyFlyoutButtonBackground');
+    if (background) {
+      background.setAttribute('rx', '4');
+      background.setAttribute('ry', '4');
+    }
+  }
+
+  return this.svgGroup_;
+};
+```
+
+**注意事项**：
+- 必须在 Blockly inject 之前应用 patch
+- 修改 BORDER_RADIUS 和 TEXT_MARGIN_X/Y 可以控制按钮的圆角和边距
+- 重写 createDom 方法可以深入控制按钮的 DOM 创建过程
+
+## 工具箱分类样式修改原理
+
+### 1. ToolboxCategory 概述
+
+ToolboxCategory 是工具箱中的分类元素，用于组织积木块。ToolboxCategory 的样式包括颜色气泡、ICON 元素、选中效果等。
+
+### 2. ToolboxCategory 样式元素
+
+ToolboxCategory 有以下样式元素：
+- **颜色气泡（categoryBubble）**：显示分类的颜色
+- **ICON 元素（TreeIcon）**：显示分类的图标
+- **标签（TreeLabel）**：显示分类的名称
+- **选中效果**：选中时的样式变化
+
+### 3. ToolboxCategory 样式修改
+
+通过修改 ToolboxCategory 的原型方法，可以深入控制分类的样式。
+
+```javascript
+class CustomToolboxCategory extends OriginalToolboxCategory {
+  createDom() {
+    super.createDom();
+
+    // 创建颜色气泡元素
+    this.createCategoryBubble();
+
+    // 移除 ICON 元素
+    this.removeIcon();
+
+    return this.rowDiv_;
+  }
+
+  createCategoryBubble() {
+    const bubbleDiv = document.createElement('div');
+    bubbleDiv.className = 'categoryBubble';
+
+    if (this.colour_) {
+      bubbleDiv.style.backgroundColor = this.colour_;
+    }
+
+    this.rowDiv_.appendChild(bubbleDiv);
+    this.bubbleDiv_ = bubbleDiv;
+  }
+
+  removeIcon() {
+    const iconElements = [
+      '.blocklyToolboxCategoryIcon',
+      '.blocklyTreeIcon',
+      '.blocklyTreeIconOpen',
+      '.blocklyTreeIconClosed',
+    ];
+
+    iconElements.forEach(selector => {
+      const element = this.rowDiv_.querySelector(selector);
+      if (element) {
+        element.remove();
+      }
+    });
+  }
+
+  setSelected(isSelected) {
+    super.setSelected(isSelected);
+
+    if (this.bubbleDiv_) {
+      if (isSelected) {
+        // 选中状态：颜色气泡变成背景条
+        this.bubbleDiv_.style.width = '128px';
+        this.bubbleDiv_.style.height = '24px';
+        this.bubbleDiv_.style.borderRadius = '0';
+      } else {
+        // 正常状态：颜色气泡恢复为小气泡
+        this.bubbleDiv_.style.width = '12px';
+        this.bubbleDiv_.style.height = '12px';
+        this.bubbleDiv_.style.borderRadius = '4px';
+      }
+    }
+  }
+}
+```
+
+**注意事项**：
+- 必须在 Blockly inject 之前应用 patch
+- 使用 Blockly.registry.register 注册自定义 ToolboxCategory 类
+- 颜色气泡是一个 div 元素，通过 JavaScript 动态创建
+- ICON 元素通过 JavaScript 从 DOM 中移除，比 CSS 隐藏更彻底
+- 选中效果通过修改颜色气泡的样式实现
+
+### 4. extForge 风格特点
+
+extForge 的工具箱分类样式有以下特点：
+- **颜色气泡**：正常状态是一个小的颜色气泡（12px x 12px），圆角 4px
+- **选中效果**：选中时颜色气泡变成背景条（128px x 24px），无圆角
+- **标签样式**：字体大小 14px，正常状态字体粗细 500，选中状态字体粗细 700
+- **标签位置**：正常状态左边距 16px，选中状态左边距 4px
+- **过渡效果**：使用 cubic-bezier(0, 0, 0.3, 1) 过渡函数，过渡时间 0.3s
+- **无 ICON**：移除所有 ICON 元素，只保留颜色气泡和标签
+
 ## 语法高亮原理
 
 ### 1. 语法高亮概述
